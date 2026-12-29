@@ -1,7 +1,7 @@
-# PandaSpigot [![Build](https://img.shields.io/github/actions/workflow/status/hpfxd/PandaSpigot/build.yml?branch=master&label=Build)](https://github.com/hpfxd/PandaSpigot/actions/workflows/build.yml) [![Discord](https://img.shields.io/discord/1048733138655924274?label=Discord)](https://discord.gg/m6vCCX6Hvr) [![Servers](https://img.shields.io/bstats/servers/15154?label=Servers)](https://bstats.org/plugin/bukkit/PandaSpigot/15154)
-Fork of PandaSpigot (which is a fork of Paper for 1.8.8 focused on improved performance and stability) made for the Pioneer Minecraft server.
+# FoxBox
+A fork of PandaSpigot (which is a fork of Paper for 1.8.8 focused on improved performance and stability) made for the Pioneer Minecraft server.
 
-## Highlights
+## PandaSpigot Highlights
 - **Backported API enhancements from newer versions**
     - Native Adventure API
     - ServerTickStartEvent & ServerTickEndEvent
@@ -18,16 +18,10 @@ Fork of PandaSpigot (which is a fork of Paper for 1.8.8 focused on improved perf
     - Customizable knockback
     - World and player data saving
 
-See a full list of patches [here](./patches/).
-
-## Using
-You can download the latest pre-built server JAR by clicking the download button below.  
-[![Download](https://custom-icon-badges.demolab.com/badge/-Download-blue?style=for-the-badge&logo=download&logoColor=white)](https://downloads.hpfxd.com/v2/projects/pandaspigot/versions/1.8.8/builds/latest/downloads/paperclip)
-
-For support, please join our [Discord](https://discord.gg/m6vCCX6Hvr).
+See a full list of PandaSpigot's patches [here](./patches/).
 
 ## API 
-See our API patches [here](./patches/api/).  
+See PandaSpigot's API patches [here](./patches/api/).  
 [![Javadocs](https://repo.hpfxd.com/api/badge/latest/releases/com/hpfxd/pandaspigot/pandaspigot-api?name=Javadocs)](https://repo.hpfxd.com/javadoc/releases/com/hpfxd/pandaspigot/pandaspigot-api/1.8.8-R0.1-SNAPSHOT/raw/index.html)
 <details>
 <summary>Maven</summary>
@@ -67,12 +61,12 @@ dependencies {
 </details>
 
 ## Requirements
-To work with PandaSpigot, you will need:
-- JDK 17 or higher
+To work with FoxBox, you will need:
+- JDK 17 to 21
 - Git
 - Bash
 
-🧩 Although JDK 17 is required for building, the compiled JAR remains fully compatible with Java 8.
+🧩 Although JDK 17-21 is required for building, the compiled JAR remains fully compatible with Java 8.
 
 ### Panda Bash build script
 The `panda` Bash script is the entry point for setup, patching, and builds.
@@ -137,17 +131,6 @@ patch files. Commit work tree changes before rebuilding or reapplying patches,
 because those commands can reset the generated work trees.
 
 ## Contributing
-You can mostly follow [Paper's contributing guide](https://github.com/PaperMC/Paper-archive/blob/ver/1.16.5/CONTRIBUTING.md), just remember:
-- Multi-line changes start with `// PandaSpigot start` and end with `// PandaSpigot end`
-- If the change isn't obvious, add a small explanation like this: `// PandaSpigot start - reason`
-- One-line changes should have `// PandaSpigot` at the end of the line.
-- Follow Java code style (aka. Oracle style), with some exceptions:
-  - If you are modifying upstream files, keep your diff size minimal. Going over 80 characters per line is fine to make this happen.
-  - When in doubt or the code around your change is in a clearly different style, use the same style as the surrounding code.
-
-When contributing, please think about the side effects of any changes you write.
-Plugin compatibility is important, and we wish to minimize any breakage.
-
-Please do not open pull requests for features that you cannot justify the existence of,
-and the added maintenance costs of that come along with them. If you are thinking of
-adding a feature that may be controversial, please open an issue first!
+- Multi-line changes start with `// FoxBox start` and end with `// FoxBox end`
+- If the change isn't obvious, add a small explanation like this: `// FoxBox start - reason`
+- One-line changes should have `// FoxBox` at the end of the line.

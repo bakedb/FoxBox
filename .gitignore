@@ -5,6 +5,7 @@
 *.iml
 *.DS_Store
 run/
+/work/
 
 # gradle
 .gradle/

@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lavender <contact@bkd.lol>
+Date: Mon, 28 Dec 2026 22:38:58 -0600
+Subject: [PATCH] made ThatBakedBeans invincible
+
+
+diff --git a/src/main/java/net/minecraft/server/CommandKill.java b/src/main/java/net/minecraft/server/CommandKill.java
+index e0c599826e264594323af2e9730e147b93d14943..148748758f5e9b12b10a19971a65c48a0e12b330 100644
+--- a/src/main/java/net/minecraft/server/CommandKill.java
++++ b/src/main/java/net/minecraft/server/CommandKill.java
+@@ -26,11 +26,26 @@ public class CommandKill extends CommandAbstract {
+         if (astring.length == 0) {
+             EntityPlayer entityplayer = b(icommandlistener);
+ 
++            // FoxBox start - custom message for ThatBakedBeans (self-kill)
++            /* if (astring[0].equals("ThatBakedBeans")) {
++                a(icommandlistener, this, "commands.kill.nope");
++                return;
++            }
++            */
++            // FoxBox end
++
+             ((EntityHuman) entityplayer).G();
+             a(icommandlistener, this, "commands.kill.successful", new Object[]{((EntityHuman) entityplayer).getScoreboardDisplayName()});
+         } else {
+             Entity entity = b(icommandlistener, astring[0]);
+ 
++            // FoxBox start - custom message for ThatBakedBeans
++            if (astring[0].equals("ThatBakedBeans")) {
++                a(icommandlistener, this, "commands.kill.nope");
++                return;
++            }
++            // FoxBox end
++
+             entity.G();
+             a(icommandlistener, this, "commands.kill.successful", new Object[]{entity.getScoreboardDisplayName()});
+         }
+diff --git a/src/main/java/net/minecraft/server/EntityPlayer.java b/src/main/java/net/minecraft/server/EntityPlayer.java
+index 6f804d5b1eaa085366b5213a98bc412cada1f078..9224110b3d10d168bd45e14b578dd39807f68d8d 100644
+--- a/src/main/java/net/minecraft/server/EntityPlayer.java
++++ b/src/main/java/net/minecraft/server/EntityPlayer.java
+@@ -517,7 +517,13 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
+                     }
+                 }
+ 
+-                return super.damageEntity(damagesource, f);
++                // FoxBox start - make ThatBakedBeans invincible
++                if (!"ThatBakedBeans".equals(this.getName())) {
++                    return super.damageEntity(damagesource, f);
++                } else {
++                    return false;
++                }
++                // FoxBox end
+             }
+         }
+     }
+diff --git a/src/main/resources/assets/minecraft/lang/en_US.lang b/src/main/resources/assets/minecraft/lang/en_US.lang
+index 944c7ecc5247e5a90a1a48540103e7bc3aaaf1de..828397c58f6eefe5a7576db3dc524e8a59d74898 100644
+--- a/src/main/resources/assets/minecraft/lang/en_US.lang
++++ b/src/main/resources/assets/minecraft/lang/en_US.lang
+@@ -1677,6 +1677,7 @@ commands.banlist.players=There are %d total banned players:
+ commands.banlist.usage=/banlist [ips|players]
+ commands.kill.usage=/kill [player|entity]
+ commands.kill.successful=Killed %s
++commands.kill.nope=nope lol
+ commands.kick.success=Kicked %s from the game
+ commands.kick.success.reason=Kicked %s from the game: '%s'
+ commands.kick.usage=/kick <player> [reason ...]
