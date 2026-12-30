@@ -1,0 +1,102 @@
+name: Publish release
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: publish-release
+
+jobs:
+  publish:
+    if: >-
+      startsWith(github.event.head_commit.message, '[release ') ||
+      startsWith(github.event.head_commit.message, '[prerelease ')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Work out version
+        id: version
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          REGEX='^\[(release|prerelease ([0-9]+)) (major|minor|hotfix)\]'
+          if ! [[ "$MESSAGE" =~ $REGEX ]]; then
+            echo "::error::Invalid release prefix"
+            exit 1
+          fi
+          PRE="${BASH_REMATCH[2]}"
+          BUMP="${BASH_REMATCH[3]}"
+
+          # Highest stable version so far
+          TAGS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select((.draft or .prerelease) | not) | .tag_name')
+          PREV=$(echo "$TAGS" | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v\(.*\)/\1 v/; t; s/$/ /' | sort -V | tail -n1)
+          read -r NUMBER PREFIX <<< "$PREV"
+
+          IFS=. read -r MAJOR MINOR PATCH <<< "${NUMBER:-0.0.0}"
+          case "$BUMP" in
+            major)  MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            minor)  MINOR=$((MINOR + 1)); PATCH=0 ;;
+            hotfix) PATCH=$((PATCH + 1)) ;;
+          esac
+          VERSION="$MAJOR.$MINOR.$PATCH"
+
+          if [ -n "$PRE" ]; then
+            TAG="$VERSION-pre$PRE"
+            TITLE="Prerelease $PRE $VERSION"
+          else
+            TAG="$VERSION"
+            TITLE="$VERSION"
+          fi
+
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            echo "::error::Tag $TAG already exists"
+            exit 1
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+          echo "previous=${NUMBER:+$PREFIX$NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$([ -n "$PRE" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v5
+        with:
+          java-version: 17
+          distribution: temurin
+          cache: gradle
+
+      - name: Set Git identity
+        run: |
+          git config --global user.email "actions@github.com"
+          git config --global user.name "GitHub Actions"
+          git config --global init.defaultBranch master
+
+      - name: Build
+        run: |
+          ./panda setup
+          ./panda jar
+
+      - name: Publish
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          TITLE: ${{ steps.version.outputs.title }}
+          PREVIOUS: ${{ steps.version.outputs.previous }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          cp -v paperclip.jar "foxbox-$TAG.jar"
+          ARGS=(--target "$GITHUB_SHA" --title "$TITLE" --generate-notes)
+          [ -n "$PREVIOUS" ] && ARGS+=(--notes-start-tag "$PREVIOUS")
+          [ "$PRERELEASE" = true ] && ARGS+=(--prerelease)
+          gh release create "$TAG" "foxbox-$TAG.jar" "${ARGS[@]}"
+          gh workflow run releases.yml --ref master

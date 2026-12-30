@@ -135,3 +135,10 @@ because those commands can reset the generated work trees.
 - Multi-line changes start with `// FoxBox start` and end with `// FoxBox end`
 - If the change isn't obvious, add a small explanation like this: `// FoxBox start - reason`
 - One-line changes should have `// FoxBox` at the end of the line.
+
+## Making releases
+Prefix your commit message with `[release (major|minor|hotfix)]` or `[prerelease (prerelease number) (major|minor|hotfix)]` to automatically make a release/prerelease.
+
+Examples:
+
+If the most recent non-prerelease/snapshot release was 2.4.1, `[release minor]` would create Release 2.5.0 and `[prerelease 2 hotfix]` would create Prerelease 2 2.4.2.
