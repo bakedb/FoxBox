@@ -19,7 +19,9 @@ jobs:
         with:
           ref: master
       - name: Fetch releases
-        run: gh api "repos/bakedb/FoxBox/releases?per_page=100" --jq 'map(select(.draft | not))' > docs/releases.json
+        run: |
+          set -o pipefail
+          gh api --paginate "repos/bakedb/FoxBox/releases?per_page=100" --jq '.[] | select(.draft | not)' | jq -s . > docs/releases.json
       - name: Commit if changed
         run: |
           git add docs/releases.json

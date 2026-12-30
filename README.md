@@ -1,4 +1,4 @@
-# FoxBox <img src="./docs/img/fox.png" width=50>
+#  <img src="./docs/img/foxboxalt.svg" alt="FoxBox" width="100"><img src="./docs/img/fox.png" width=50>
 
 A fork of PandaSpigot (which is a fork of Paper for 1.8.8 focused on improved performance and stability) made for the Pioneer Minecraft server.
 

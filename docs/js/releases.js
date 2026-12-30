@@ -1,14 +1,23 @@
 $(function () {
     var $select = $('#release-select');
-    var $check = $('#prerelease-check');
+    var $checks = $('#prerelease-check, #snapshot-check');
     var $links = $('#download-link, #github-link');
     var fallback = 'https://github.com/bakedb/FoxBox/releases';
     var allReleases = [];
 
+    function isSnapshot(r) {
+        return /^\d{2}w\d{2}[a-z]$/.test(r.tag_name);
+    }
+
     function showReleases() {
-        var includePre = $check.is(':checked');
+        var includePre = $('#prerelease-check').is(':checked');
+        var includeSnap = $('#snapshot-check').is(':checked');
+
         var releases = $.grep(allReleases, function (r) {
-            return includePre || !r.prerelease;
+            // Check snapshots first, since they're also marked as prereleases
+            if (isSnapshot(r)) return includeSnap;
+            if (r.prerelease) return includePre;
+            return true;
         });
 
         $select.empty().prop('disabled', !releases.length);
@@ -20,14 +29,17 @@ $(function () {
         }
 
         $.each(releases, function (i, release) {
-            // Use the first .jar attached to the release, if there is one
             var jar = $.grep(release.assets, function (a) {
                 return /\.jar$/i.test(a.name);
             })[0];
             var label = release.name || release.tag_name;
 
+            if (release.prerelease && !isSnapshot(release)) {
+                label += ' (prerelease)';
+            }
+
             $('<option>')
-                .text(release.prerelease ? label + ' (prerelease)' : label)
+                .text(label)
                 .data('download', jar ? jar.browser_download_url : release.html_url)
                 .data('page', release.html_url)
                 .appendTo($select);
@@ -44,9 +56,12 @@ $(function () {
 
     $.getJSON('releases.json')
         .done(function (releases) {
-            allReleases = releases;
+            // Newest first
+            allReleases = releases.sort(function (a, b) {
+                return b.published_at.localeCompare(a.published_at);
+            });
             showReleases();
-            $check.change(showReleases);
+            $checks.change(showReleases);
         })
         .fail(function () {
             $select.html('<option>Could not load releases</option>');

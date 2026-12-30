@@ -1,9 +1,18 @@
 name: Build
 
+concurrency:
+  group: snapshot-build
+
 on:
   push:
     branches:
       - master
+    paths-ignore:
+      - 'docs/**' # ignore website changes
+
+permissions:
+  contents: write
+  actions: write
 
 jobs:
   build:
@@ -30,14 +39,25 @@ jobs:
       - name: Build
         run: ./panda jar
 
-      - name: Copy Paperclip jar
+      - name: Create snapshot release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp -v "./paperclip.jar" "./foxbox-$GITHUB_RUN_NUMBER.jar"
+          WEEK=$(date -u +%gw%V)   # ISO year and week, e.g. 26w53
+          for LETTER in {a..z}; do
+            TAG="$WEEK$LETTER"
+            git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null || break
+          done
 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: Server JAR
-          path: foxbox-${{ github.run_number }}.jar
-          archive: false
-          if-no-files-found: error
+          JAR="foxbox-$TAG.jar"
+          cp -v paperclip.jar "$JAR"
+          gh release create "$TAG" "$JAR" \
+            --target "$GITHUB_SHA" \
+            --title "Snapshot $TAG" \
+            --prerelease \
+            --generate-notes
+
+      - name: Update website release list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run releases.yml --ref master
