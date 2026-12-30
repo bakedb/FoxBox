@@ -141,4 +141,4 @@ Prefix your commit message with `[release (major|minor|hotfix)]` or `[prerelease
 
 Examples:
 
-If the most recent non-prerelease/snapshot release was 2.4.1, `[release minor]` would create Release 2.5.0 and `[prerelease 2 hotfix]` would create Prerelease 2 2.4.2.
+If the most recent non-prerelease/snapshot release was 2.4.1, `[release minor]` would create Release 2.5.0 and `[prerelease 2 hotfix]` would create Prerelease 2 2.4.2.  
