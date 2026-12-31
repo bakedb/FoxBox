@@ -1,0 +1,190 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: bkd <contact@bkd.lol>
+Date: Thu, 31 Dec 2026 16:52:27 -0600
+Subject: [PATCH] added config
+
+
+diff --git a/src/main/java/lol/bkd/foxbox/config/FoxBoxConfig.java b/src/main/java/lol/bkd/foxbox/config/FoxBoxConfig.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..5eeb5a24e2c7726215c30e0bc127f33d009aff39
+--- /dev/null
++++ b/src/main/java/lol/bkd/foxbox/config/FoxBoxConfig.java
+@@ -0,0 +1,65 @@
++package lol.bkd.foxbox.config;
++
++import com.google.common.base.Throwables;
++import com.hpfxd.configurate.eoyaml.EOYamlConfigurationLoader;
++import org.spongepowered.configurate.CommentedConfigurationNode;
++import org.spongepowered.configurate.objectmapping.ConfigSerializable;
++import org.spongepowered.configurate.objectmapping.ObjectMapper;
++import org.spongepowered.configurate.objectmapping.meta.Comment;
++import org.spongepowered.configurate.util.MapFactories;
++import org.spongepowered.configurate.util.NamingSchemes;
++
++import java.io.File;
++
++/**
++ * Pretty much all of this code is yoinked from PandaSpigotConfig
++ * The beauty of open source :3
++ * **/
++
++@ConfigSerializable
++@SuppressWarnings({"FieldCanBeLocal", "FieldMayBeFinal"})
++public class FoxBoxConfig {
++    private static FoxBoxConfig config;
++
++    /**
++     * Initialize the configuration, and load it from a file.
++     * <p>
++     * This is called once on server startup, and every reload.
++     *
++     * @param file The configuration file.
++     */
++    public static void init(File file) {
++        EOYamlConfigurationLoader loader = EOYamlConfigurationLoader.builder()
++            .file(file)
++            .defaultOptions(o -> o
++                .header("This is the configuration file for FoxBox.\n" +
++                    "Use caution when modifying settings, as some may impact gameplay in non-obvious ways.")
++                .mapFactory(MapFactories.insertionOrdered())
++                .serializers(build -> build
++                    .registerAnnotatedObjects(ObjectMapper.factoryBuilder()
++                        .defaultNamingScheme(NamingSchemes.CAMEL_CASE)
++                        .build())))
++            .build();
++
++        try {
++            CommentedConfigurationNode root = loader.load();
++            config = root.get(FoxBoxConfig.class);
++            root.set(config); // write defaults/backing node
++            loader.save(root);
++        } catch (Exception e) {
++            throw Throwables.propagate(e);
++        }
++    }
++
++    public static FoxBoxConfig get() {
++        return config;
++    }
++
++    //------------------------------------------------------------------------
++    @Comment("Anvils normally display a 'Too Expensive!' message once a transaction takes 40 or more levels. This " +
++        "option removes that limit by default. The player's client may still stop it, but the server won't.")
++    public boolean anvilsNeverTooExpensive = true;
++
++    @Comment("Removes the 'SERVER IS RUNNING IN OFFLINE/INSECURE MODE!' startup message.")
++    public boolean removeOfflineModeWarning = false;
++}
+diff --git a/src/main/java/net/minecraft/server/ContainerAnvil.java b/src/main/java/net/minecraft/server/ContainerAnvil.java
+index 2816de678fb2473fdb477bf50c4dc4edbc8df364..f077213eee1fa751c29e8e9bcbcf49ee3bbd1a6c 100644
+--- a/src/main/java/net/minecraft/server/ContainerAnvil.java
++++ b/src/main/java/net/minecraft/server/ContainerAnvil.java
+@@ -2,6 +2,8 @@ package net.minecraft.server;
+ 
+ import java.util.Iterator;
+ import java.util.Map;
++
++import lol.bkd.foxbox.config.FoxBoxConfig;
+ import org.apache.commons.lang3.StringUtils;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+@@ -281,11 +283,11 @@ public class ContainerAnvil extends Container {
+             }
+ 
+             if (b1 == i && b1 > 0 && this.a >= 40) {
+-                this.a = 39;
++                if (!FoxBoxConfig.get().anvilsNeverTooExpensive) this.a = 39; // FoxBox
+             }
+ 
+             if (this.a >= 40 && !this.m.abilities.canInstantlyBuild) {
+-                itemstack1 = null;
++                if (!FoxBoxConfig.get().anvilsNeverTooExpensive) itemstack1 = null; // FoxBox
+             }
+ 
+             if (itemstack1 != null) {
+diff --git a/src/main/java/net/minecraft/server/DedicatedServer.java b/src/main/java/net/minecraft/server/DedicatedServer.java
+index 0f4e8c767632430a4cda8905331e6cede4351566..9132195ac911141fa97d161368851d43c7b5f126 100644
+--- a/src/main/java/net/minecraft/server/DedicatedServer.java
++++ b/src/main/java/net/minecraft/server/DedicatedServer.java
+@@ -12,6 +12,8 @@ import java.util.List;
+ import java.util.Random;
+ import java.util.concurrent.Callable;
+ import java.util.concurrent.TimeUnit;
++
++import lol.bkd.foxbox.config.FoxBoxConfig;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+ 
+@@ -127,9 +129,9 @@ public class DedicatedServer extends MinecraftServer implements IMinecraftServer
+ 
+         thread.setDaemon(true);
+         thread.start();
+-        DedicatedServer.LOGGER.info("Starting minecraft server version 1.8.8");
++        DedicatedServer.LOGGER.info("Starting Minecraft server version 1.8.8"); // FoxBox - capitalize M in Minecraft
+         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
+-            DedicatedServer.LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
++            DedicatedServer.LOGGER.warn("To start the server with more RAM, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\""); // FoxBox - capitalize RAM
+         }
+ 
+         DedicatedServer.LOGGER.info("Loading properties");
+@@ -215,6 +217,7 @@ public class DedicatedServer extends MinecraftServer implements IMinecraftServer
+             org.github.paperspigot.PaperSpigotConfig.init((File) options.valueOf("paper-settings"));
+             org.github.paperspigot.PaperSpigotConfig.registerCommands();
+             // PaperSpigot end
++            FoxBoxConfig.init((File) options.valueOf("foxbox-settings")); // FoxBox - add config
+ 
+             DedicatedServer.LOGGER.info("Generating keypair");
+             this.a(MinecraftEncryption.b());
+@@ -237,7 +240,7 @@ public class DedicatedServer extends MinecraftServer implements IMinecraftServer
+             server.enablePlugins(org.bukkit.plugin.PluginLoadOrder.STARTUP);
+             // Spigot End
+ 
+-            if (!this.getOnlineMode()) {
++            if (!this.getOnlineMode() && !FoxBoxConfig.get().removeOfflineModeWarning) {
+                 DedicatedServer.LOGGER.warn("**** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!");
+                 DedicatedServer.LOGGER.warn("The server will make no attempt to authenticate usernames. Beware.");
+                 // Spigot start
+diff --git a/src/main/java/net/minecraft/server/PropertyManager.java b/src/main/java/net/minecraft/server/PropertyManager.java
+index 0ee7fe8a6626c0d8b3215b59a6f058dcc06be4d8..a904048589cd8be254c1e27311d4ab80b40ab613 100644
+--- a/src/main/java/net/minecraft/server/PropertyManager.java
++++ b/src/main/java/net/minecraft/server/PropertyManager.java
+@@ -131,7 +131,7 @@ public class PropertyManager {
+ 
+     public boolean getBoolean(String s, boolean flag) {
+         try {
+-            return getOverride(s, Boolean.parseBoolean(this.getString(s, "" + flag))); //CraftBukkit
++            return getOverride(s, Boolean.parseBoolean(this.getString(s, "" + flag))); // CraftBukkit
+         } catch (Exception exception) {
+             this.properties.setProperty(s, "" + flag);
+             this.savePropertiesFile();
+diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
+index 2eac381a825ed0edabd12816432f6d2d655887ef..fc31fd7f444fe3764b4d35a8525c1f54373096ba 100644
+--- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
++++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
+@@ -749,6 +749,7 @@ public final class CraftServer implements Server {
+         org.spigotmc.SpigotConfig.init((File) console.options.valueOf("spigot-settings")); // Spigot
+         org.github.paperspigot.PaperSpigotConfig.init((File) console.options.valueOf("paper-settings")); // PaperSpigot
+         com.hpfxd.pandaspigot.config.PandaSpigotConfig.init((File) console.options.valueOf("pandaspigot-settings")); // PandaSpigot
++        lol.bkd.foxbox.config.FoxBoxConfig.init((File) console.options.valueOf("foxbox-settings")); // FoxBox
+         for (WorldServer world : console.worlds) {
+             world.worldData.setDifficulty(difficulty);
+             world.setSpawnFlags(monsters, animals);
+diff --git a/src/main/java/org/bukkit/craftbukkit/Main.java b/src/main/java/org/bukkit/craftbukkit/Main.java
+index d8d19207e4db256befa886bc9638759ed7c926dc..944f548cd89d4476e0a25ed77dd4a2a72455417b 100644
+--- a/src/main/java/org/bukkit/craftbukkit/Main.java
++++ b/src/main/java/org/bukkit/craftbukkit/Main.java
+@@ -145,6 +145,14 @@ public class Main {
+                     .ofType(File.class)
+                     .describedAs("Jar file");
+                 // PandaSpigot end
++
++                // FoxBox start
++                acceptsAll(asList("foxbox-settings"), "File for FoxBox settings")
++                    .withRequiredArg()
++                    .ofType(File.class)
++                    .defaultsTo(new File("foxbox.yml"))
++                    .describedAs("Yml file");
++                // FoxBox end
+             }
+         };
+ 
