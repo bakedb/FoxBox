@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FoxBox Forum</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding-top: 60px; }
+        .post-body { overflow-wrap: break-word; }
+        .post-body img { max-width: 100%; }
+    </style>
+</head>
+<body>
+<div class="navbar navbar-inverse navbar-fixed-top">
+    <div class="navbar-inner">
+        <div class="container">
+
+            <a class="brand" href="#"><img src="../img/foxboxalt.svg" alt="FoxBox" width="61"></a>
+            <div class="nav-collapse collapse">
+                <ul class="nav">
+                    <li class="active"><a href="#">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="/forum">Forum</a></li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="container">
+    <h2 id="heading">FoxBox Forum</h2>
+    <div id="account"></div>
+    <div id="content"></div>
+    <button id="more" class="btn hide">Load more</button>
+    <div id="compose"></div>
+</div>
+
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+<script src="forum.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
