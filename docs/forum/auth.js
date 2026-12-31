@@ -138,17 +138,16 @@ $(function () {
     }
 
     function render() {
-        var $account = $('#account').empty();
+        var loggedIn = !!sessionStorage.getItem('token');
+        var $box = $('#drawer-content').empty();
 
-        if (sessionStorage.getItem('token')) {
-            $('<button class="btn">').text('Log out').on('click', function () {
-                sessionStorage.removeItem('token');
-                render();
-            }).appendTo($account);
-        } else {
+        $('#drawer').hide();
+        $('#drawer-tab').text(loggedIn ? 'Log Out' : 'Log In');
+
+        if (!loggedIn) {
             makeForm('Log in', [['Username', 'text'], ['Password', 'password']], 'Log in', function (v) {
                 return login(v.Username, v.Password);
-            }).appendTo($account);
+            }).appendTo($('<div class="span6">').appendTo($box));
 
             makeForm('Create account',
                 [['Username', 'text'], ['Email', 'email'], ['Password', 'password']],
@@ -160,10 +159,21 @@ $(function () {
                         } }).done(function () {
                         login(v.Username, v.Password).fail(fail);
                     });
-                }).appendTo($account);
+                }).appendTo($('<div class="span6">').appendTo($box));
         }
         renderCompose();
     }
+
+    $('#drawer-tab').on('click', function () {
+        if (sessionStorage.getItem('token')) {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('userId');
+            render();
+            $(window).trigger('hashchange');
+        } else {
+            $('#drawer').slideToggle(200);
+        }
+    });
 
     $(window).on('hashchange', renderCompose);
     render();
