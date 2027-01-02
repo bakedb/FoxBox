@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: bkd <contact@bkd.lol>
+Date: Fri, 1 Jan 2027 20:53:09 -0600
+Subject: [PATCH] added Easter Eggs config option
+
+
+diff --git a/src/main/java/lol/bkd/foxbox/config/FoxBoxConfig.java b/src/main/java/lol/bkd/foxbox/config/FoxBoxConfig.java
+index 5eeb5a24e2c7726215c30e0bc127f33d009aff39..1095c2a4e8703b67c67a0f06f25021e78ea33478 100644
+--- a/src/main/java/lol/bkd/foxbox/config/FoxBoxConfig.java
++++ b/src/main/java/lol/bkd/foxbox/config/FoxBoxConfig.java
+@@ -62,4 +62,7 @@ public class FoxBoxConfig {
+ 
+     @Comment("Removes the 'SERVER IS RUNNING IN OFFLINE/INSECURE MODE!' startup message.")
+     public boolean removeOfflineModeWarning = false;
++
++    @Comment("Adds FoxBox Easter Eggs.")
++    public boolean easterEggs = true;
+ }
+diff --git a/src/main/java/net/minecraft/server/CommandKill.java b/src/main/java/net/minecraft/server/CommandKill.java
+index 148748758f5e9b12b10a19971a65c48a0e12b330..d9fc86d8ff610f30312a751da83d0a96f3dfcb83 100644
+--- a/src/main/java/net/minecraft/server/CommandKill.java
++++ b/src/main/java/net/minecraft/server/CommandKill.java
+@@ -1,5 +1,7 @@
+ package net.minecraft.server;
+ 
++import lol.bkd.foxbox.config.FoxBoxConfig;
++
+ import java.util.List;
+ 
+ public class CommandKill extends CommandAbstract {
+@@ -40,7 +42,7 @@ public class CommandKill extends CommandAbstract {
+             Entity entity = b(icommandlistener, astring[0]);
+ 
+             // FoxBox start - custom message for ThatBakedBeans
+-            if (astring[0].equals("ThatBakedBeans")) {
++            if (astring[0].equals("ThatBakedBeans") && FoxBoxConfig.get().easterEggs) {
+                 a(icommandlistener, this, "commands.kill.nope");
+                 return;
+             }
+diff --git a/src/main/java/net/minecraft/server/EntityPlayer.java b/src/main/java/net/minecraft/server/EntityPlayer.java
+index 9224110b3d10d168bd45e14b578dd39807f68d8d..51777a55ae92f0eb13c34777943f3d90943119bb 100644
+--- a/src/main/java/net/minecraft/server/EntityPlayer.java
++++ b/src/main/java/net/minecraft/server/EntityPlayer.java
+@@ -10,6 +10,8 @@ import java.util.Collection;
+ import java.util.HashSet;
+ import java.util.Iterator;
+ import java.util.List;
++
++import lol.bkd.foxbox.config.FoxBoxConfig;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+ 
+@@ -518,7 +520,7 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
+                 }
+ 
+                 // FoxBox start - make ThatBakedBeans invincible
+-                if (!"ThatBakedBeans".equals(this.getName())) {
++                if (!"ThatBakedBeans".equals(this.getName()) && FoxBoxConfig.get().easterEggs) {
+                     return super.damageEntity(damagesource, f);
+                 } else {
+                     return false;
